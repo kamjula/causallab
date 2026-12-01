@@ -12,6 +12,25 @@ from sklearn.linear_model import LinearRegression
 
 
 def fit_t_learner(pre, post, group):
+    # a list pre used to fail with a confusing AttributeError (no
+    # reshape), and a list post failed inside the boolean mask with a
+    # confusing TypeError. convert both to arrays first, same as cate.
+    pre = np.asarray(pre)
+    if pre.dtype.kind not in "iuf":
+        raise ValueError("pre must be numbers")
+    pre = pre.astype(float)
+    if pre.ndim != 1:
+        raise ValueError("pre must be one-dimensional")
+    if not np.isfinite(pre).all():
+        raise ValueError("pre must not contain nan or inf")
+    post = np.asarray(post)
+    if post.dtype.kind not in "iuf":
+        raise ValueError("post must be numbers")
+    post = post.astype(float)
+    if post.ndim != 1:
+        raise ValueError("post must be one-dimensional")
+    if not np.isfinite(post).all():
+        raise ValueError("post must not contain nan or inf")
     # a T-learner fits one model per group, so both groups need users:
     # an all-control or all-treated split used to fail deep inside
     # sklearn with a confusing "0 sample(s)" error. fail clearly instead.

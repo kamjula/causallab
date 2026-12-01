@@ -25,8 +25,7 @@ def test_fit_t_learner_needs_both_groups():
     assert abs(ate(pre, post, np.array([0, 0, 1, 1])) - 5.0) < 1e-9
 
 
-def test_cate_needs_clean_pre():
-    # a list pre used to fail with a confusing AttributeError, a 2-d
+def test_cate_needs_clean_pre():    # a list pre used to fail with a confusing AttributeError, a 2-d
     # pre was silently flattened, and a nan or inf pre failed deep
     # inside sklearn with a long message; all should fail with a
     # clear message instead
@@ -47,3 +46,33 @@ def test_cate_needs_clean_pre():
             assert "pre" in str(exc)
         else:
             raise AssertionError("cate should fail on a bad pre")
+
+
+def test_fit_t_learner_accepts_lists():
+    # a list pre used to fail with a confusing AttributeError, and a
+    # list post failed inside the boolean mask with a confusing
+    # TypeError; both should just work now, like cate accepts lists
+    pre = [10.0, 20.0, 30.0, 40.0]
+    post = [10.0, 20.0, 35.0, 45.0]
+    group = [0, 0, 1, 1]
+    control, treated = fit_t_learner(pre, post, group)
+    # same numbers as the array version: treated users gain 5 on average
+    assert abs(ate(pre, post, group) - 5.0) < 1e-9
+    # a text pre or post, a 2-d one, or a nan in either should still
+    # fail with a clear message instead of a confusing one
+    for bad_pre, bad_post in [
+        (["a", "b", "c", "d"], post),
+        (pre, ["a", "b", "c", "d"]),
+        (np.array([[10.0, 20.0], [30.0, 40.0]]), post),
+        (pre, np.array([[10.0, 20.0], [35.0, 45.0]])),
+        (np.array([10.0, np.nan, 30.0, 40.0]), post),
+        (pre, np.array([10.0, 20.0, np.nan, 45.0])),
+        (None, post),
+        (pre, None),
+    ]:
+        try:
+            fit_t_learner(bad_pre, bad_post, group)
+        except ValueError as exc:
+            assert "pre" in str(exc) or "post" in str(exc)
+        else:
+            raise AssertionError("fit_t_learner should fail on bad pre or post")
