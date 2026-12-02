@@ -48,6 +48,28 @@ def test_cate_needs_clean_pre():    # a list pre used to fail with a confusing A
             raise AssertionError("cate should fail on a bad pre")
 
 
+def test_fit_t_learner_group_values():
+    # a group value other than 0 or 1 used to be silently dropped
+    # from both model fits, quietly changing the result; a text or
+    # missing group failed with a confusing message instead. all
+    # should fail with a clear message now
+    pre = np.array([10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0])
+    post = np.array([12.0, 22.0, 35.0, 44.0, 55.0, 66.0, 77.0, 200.0])
+    for bad in [np.array([0, 0, 0, 0, 1, 1, 1, 2]),
+                np.array([0, 0, 0, 0, 1, 1, 1, np.nan]),
+                np.array(["a", "b", "c", "d", "e", "f", "g", "h"]),
+                np.array([[0, 0], [0, 0], [1, 1], [1, 1]]),
+                None]:
+        try:
+            fit_t_learner(pre, post, bad)
+        except ValueError as exc:
+            assert "group" in str(exc)
+        else:
+            raise AssertionError("fit_t_learner should fail on a bad group")
+    # a normal split still works: the outlier user counted as treated
+    assert abs(ate(pre, post, np.array([0, 0, 0, 0, 1, 1, 1, 1])) - (-39.75)) < 1e-9
+
+
 def test_fit_t_learner_accepts_lists():
     # a list pre used to fail with a confusing AttributeError, and a
     # list post failed inside the boolean mask with a confusing

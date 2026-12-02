@@ -31,10 +31,22 @@ def fit_t_learner(pre, post, group):
         raise ValueError("post must be one-dimensional")
     if not np.isfinite(post).all():
         raise ValueError("post must not contain nan or inf")
+    # a group value other than 0 or 1 used to be silently dropped
+    # from both fits, quietly changing the result; a text group
+    # failed with a confusing message instead. fail clearly.
+    group = np.asarray(group)
+    if group.dtype.kind not in "iuf":
+        raise ValueError("group must be numbers")
+    group = group.astype(float)
+    if group.ndim != 1:
+        raise ValueError("group must be one-dimensional")
+    if not np.isfinite(group).all():
+        raise ValueError("group must not contain nan or inf")
+    if not ((group == 0) | (group == 1)).all():
+        raise ValueError("group must only contain 0 and 1")
     # a T-learner fits one model per group, so both groups need users:
     # an all-control or all-treated split used to fail deep inside
     # sklearn with a confusing "0 sample(s)" error. fail clearly instead.
-    group = np.asarray(group)
     if (group == 0).sum() == 0 or (group == 1).sum() == 0:
         raise ValueError("need users in both groups to fit a T-learner")
     # one simple model per group, both using the pre-period covariate
