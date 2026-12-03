@@ -44,6 +44,10 @@ def fit_t_learner(pre, post, group):
         raise ValueError("group must not contain nan or inf")
     if not ((group == 0) | (group == 1)).all():
         raise ValueError("group must only contain 0 and 1")
+    # mismatched lengths used to fail inside numpy with a confusing
+    # boolean-index error. fail with a clear message instead.
+    if len(pre) != len(post) or len(post) != len(group):
+        raise ValueError("pre, post and group must have the same length")
     # a T-learner fits one model per group, so both groups need users:
     # an all-control or all-treated split used to fail deep inside
     # sklearn with a confusing "0 sample(s)" error. fail clearly instead.
