@@ -57,6 +57,11 @@ def estimate_by_segment(pre, post, group, n_segments=2):
     else:
         names = [f"segment {i}" for i in range(n_segments)]
     seg = make_segments(pre, n_segments)
+    # pre, post and group are one row per user: different lengths
+    # used to fail inside numpy with a confusing boolean-index error
+    # when the segment mask was applied. fail clearly instead.
+    if post.shape != pre.shape or group.shape != pre.shape:
+        raise ValueError("pre, post and group must have the same length")
     results = []
     for i in range(n_segments):
         mask = seg == i
