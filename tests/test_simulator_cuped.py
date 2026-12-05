@@ -209,6 +209,21 @@ def test_cuped_theta_rejects_nan_or_inf():
             raise AssertionError("cuped_theta with nan/inf should fail")
 
 
+def test_cuped_theta_rejects_two_dimensional_inputs():
+    # a 2-d pre or post (a column per user, say) used to slip through:
+    # np.cov treats each row as a variable, so the slope came back nan
+    # with only a warning; it should fail with a clear error instead
+    pre = np.array([[0.0], [1.0], [2.0], [3.0]])
+    post = np.array([[10.0], [12.0], [14.0], [16.0]])
+    for p, q in [(pre, post), (pre.ravel(), post), (pre, post.ravel())]:
+        try:
+            cuped_theta(p, q)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("cuped_theta on 2-d input should fail")
+
+
 def test_cuped_adjust_removes_predictable_part():
     # post = 2 * pre + 10: after adjusting, nothing varies any more
     pre = np.array([0.0, 1.0, 2.0, 3.0])
