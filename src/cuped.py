@@ -17,6 +17,11 @@ def cuped_theta(pre, post):
         raise ValueError("pre and post must be numbers")
     pre = pre.astype(float)
     post = post.astype(float)
+    # a 2-d pre or post (a column per user, say) used to slip through:
+    # np.cov treats each row as a variable, so the slope came back nan
+    # with only a warning. fail with a clear message instead.
+    if pre.ndim != 1 or post.ndim != 1:
+        raise ValueError("pre and post must be one-dimensional")
     # mismatched lengths used to fail deep inside numpy with a
     # confusing concatenation error. fail with a clear message instead.
     if len(pre) != len(post):
