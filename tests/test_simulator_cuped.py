@@ -350,3 +350,22 @@ def test_estimate_rejects_non_numeric_pre():
             pass
         else:
             raise AssertionError("estimate with non-numeric pre should fail")
+
+
+def test_estimate_rejects_two_dimensional_inputs():
+    # a 2-d post used to slip through: the means quietly flattened
+    # the extra column and the lift came back wrong; a 2-d group
+    # failed inside numpy with a confusing IndexError; both should
+    # fail with a clear error instead
+    pre = np.array([100.0, 110.0, 90.0, 105.0, 98.0, 102.0])
+    post = np.array([101.0, 112.0, 91.0, 106.0, 99.0, 103.0])
+    group = np.array([0, 0, 0, 1, 1, 1])
+    for p, q, g in [(pre.reshape(-1, 1), post, group),
+                    (pre, post.reshape(-1, 1), group),
+                    (pre, post, group.reshape(-1, 1))]:
+        try:
+            estimate(p, q, g)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("estimate on 2-d input should fail")

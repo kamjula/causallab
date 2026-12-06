@@ -56,6 +56,11 @@ def estimate(pre, post, group):
     if pre.dtype.kind not in "iuf":
         raise ValueError("pre must be numbers")
     pre = pre.astype(float)
+    # a 2-d pre or post (a column per user, say) used to slip through:
+    # the means quietly flattened the extra column and the lift came
+    # back wrong. fail with a clear message instead.
+    if pre.ndim != 1 or post.ndim != 1:
+        raise ValueError("pre and post must be one-dimensional")
     # pre is not used in the maths below, so a wrong-length pre
     # would slip through silently. fail with a clear message instead.
     if len(pre) != len(post):
@@ -64,6 +69,11 @@ def estimate(pre, post, group):
     # confusing boolean-index error. fail with a clear message instead.
     if len(post) != len(group):
         raise ValueError("post and group must have the same length")
+    # a 2-d group used to fail inside numpy with a confusing
+    # IndexError when the mask was applied. fail clearly instead.
+    group = np.asarray(group)
+    if group.ndim != 1:
+        raise ValueError("group must be one-dimensional")
     # a group value other than 0 or 1 would be silently dropped from
     # both means (a third group is just ignored), so fail loudly.
     if not set(np.unique(group)) <= {0, 1}:
