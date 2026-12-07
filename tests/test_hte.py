@@ -48,6 +48,23 @@ def test_cate_needs_clean_pre():    # a list pre used to fail with a confusing A
             raise AssertionError("cate should fail on a bad pre")
 
 
+def test_cate_needs_users():
+    # an empty pre used to fail deep inside sklearn with a confusing
+    # "0 sample(s)" error; it should fail with a clear message instead
+    pre = np.array([10.0, 20.0, 30.0, 40.0])
+    post = np.array([10.0, 20.0, 35.0, 45.0])
+    group = np.array([0, 0, 1, 1])
+    control, treated = fit_t_learner(pre, post, group)
+    try:
+        cate(np.array([]), control, treated)
+    except ValueError as exc:
+        assert "pre" in str(exc)
+    else:
+        raise AssertionError("cate should fail on an empty pre")
+    # a normal pre still works: every user gains 5
+    assert (cate(pre, control, treated) == 5.0).all()
+
+
 def test_fit_t_learner_group_values():
     # a group value other than 0 or 1 used to be silently dropped
     # from both model fits, quietly changing the result; a text or
