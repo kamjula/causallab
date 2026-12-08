@@ -49,3 +49,19 @@ def test_peek_significant_rejects_bad_inputs():
             pass
         else:
             raise AssertionError(f"peek_significant({p!r}, {bar!r}) should fail")
+
+
+def test_true_false_is_not_a_number_here():
+    # peeks=True used to quietly mean 1 peek (bar = full alpha) and
+    # p=True quietly answered False; a true/false is not a peek
+    # count, a budget, a p-value or a bar, so all should fail clearly
+    for call in [lambda: budget_bar(peeks=True),
+                 lambda: budget_bar(alpha=True),
+                 lambda: peek_significant(True, 0.01),
+                 lambda: peek_significant(0.005, False)]:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("true/false input should fail")
