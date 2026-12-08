@@ -15,9 +15,11 @@ import math
 def budget_bar(alpha=0.05, peeks=5):
     # a text or missing alpha or peeks used to fail inside the
     # division with a confusing TypeError. fail with a clear message instead.
-    if not isinstance(alpha, (int, float)):
+    # a true/false is not a budget or a peek count either: peeks=True
+    # used to quietly mean 1 peek and hand back the full alpha.
+    if not isinstance(alpha, (int, float)) or isinstance(alpha, bool):
         raise ValueError("alpha must be a number")
-    if not isinstance(peeks, (int, float)):
+    if not isinstance(peeks, (int, float)) or isinstance(peeks, bool):
         raise ValueError("peeks must be a number")
     # inf or nan would give a nonsense bar. fail clearly instead.
     if not math.isfinite(alpha) or not math.isfinite(peeks):
@@ -38,9 +40,11 @@ def budget_bar(alpha=0.05, peeks=5):
 def peek_significant(p, bar):
     # a text or missing p or bar used to fail inside the comparison
     # with a confusing TypeError. fail with a clear message instead.
-    if not isinstance(p, (int, float)):
+    # a true/false is not a p-value or a bar either: p=True used to
+    # quietly answer False, as if the peek had really been checked.
+    if not isinstance(p, (int, float)) or isinstance(p, bool):
         raise ValueError("p must be a number")
-    if not isinstance(bar, (int, float)):
+    if not isinstance(bar, (int, float)) or isinstance(bar, bool):
         raise ValueError("bar must be a number")
     # nan or inf would quietly answer False (nothing is ever below
     # nan, and an inf p never clears a bar). fail clearly instead.
