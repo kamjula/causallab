@@ -70,6 +70,28 @@ def test_fit_t_learner_group_values():
     assert abs(ate(pre, post, np.array([0, 0, 0, 0, 1, 1, 1, 1])) - (-39.75)) < 1e-9
 
 
+def test_fit_t_learner_length_mismatch():
+    # mismatched lengths used to fail inside numpy with a confusing
+    # boolean-index error; all three should fail with a clear
+    # message instead
+    pre = np.array([10.0, 20.0, 30.0, 40.0])
+    post = np.array([10.0, 20.0, 35.0, 45.0])
+    group = np.array([0, 0, 1, 1])
+    for bad_pre, bad_post, bad_group in [
+        (pre[:3], post, group),
+        (pre, post[:3], group),
+        (pre, post, group[:3]),
+    ]:
+        try:
+            fit_t_learner(bad_pre, bad_post, bad_group)
+        except ValueError as exc:
+            assert "same length" in str(exc)
+        else:
+            raise AssertionError("fit_t_learner should fail on mismatched lengths")
+    # matching lengths still work: treated users gain 5 on average
+    assert abs(ate(pre, post, group) - 5.0) < 1e-9
+
+
 def test_fit_t_learner_accepts_lists():
     # a list pre used to fail with a confusing AttributeError, and a
     # list post failed inside the boolean mask with a confusing
