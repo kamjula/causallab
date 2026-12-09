@@ -2,6 +2,7 @@
 
 import math
 from math import erf
+from statistics import NormalDist
 
 import numpy as np
 
@@ -94,7 +95,7 @@ def estimate(pre, post, group):
     return diff, se, p
 
 
-def sample_size(lift, sigma):
+def sample_size(lift, sigma, alpha=0.05, power=0.8):
     # a text or missing lift or sigma used to fail inside the <= check
     # with a confusing TypeError. fail with a clear message instead.
     if not isinstance(lift, (int, float, np.integer, np.floating)):
@@ -112,9 +113,19 @@ def sample_size(lift, sigma):
     # or a confusing error from math.ceil. fail clearly instead.
     if not math.isfinite(lift) or not math.isfinite(sigma):
         raise ValueError("lift and sigma must be finite")
+    # alpha and power are chances, so both have to sit between 0 and 1:
+    # a stricter alpha or a higher power both ask for more users.
+    for name, value in (("alpha", alpha), ("power", power)):
+        if not isinstance(value, (int, float, np.integer, np.floating)) \
+                or isinstance(value, bool) or not 0 < value < 1:
+            raise ValueError(f"{name} must be between 0 and 1")
     # how many users per group to spot this lift: standard two-sample
-    # formula, 80% power at 5% level (z = 1.96 for alpha, 0.84 for beta)
-    n = 2 * sigma ** 2 * (1.96 + 0.84) ** 2 / lift ** 2
+    # formula. the z values come from the normal table, rounded to two
+    # decimals like the textbook ones (1.96 and 0.84 at the defaults),
+    # so the default answer stays exactly what it was.
+    z_alpha = round(NormalDist().inv_cdf(1 - alpha / 2), 2)
+    z_power = round(NormalDist().inv_cdf(power), 2)
+    n = 2 * sigma ** 2 * (z_alpha + z_power) ** 2 / lift ** 2
     return math.ceil(n)
 
 
