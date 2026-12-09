@@ -350,3 +350,21 @@ def test_estimate_rejects_non_numeric_pre():
             pass
         else:
             raise AssertionError("estimate with non-numeric pre should fail")
+
+
+def test_sample_size_alpha_and_power():
+    # defaults stay the textbook numbers: 392 for lift 5, sigma 25.
+    # a stricter alpha (0.01) or more power (0.9) needs more users,
+    # a looser alpha (0.1) needs fewer.
+    assert sample_size(5.0, 25.0) == 392
+    assert sample_size(5.0, 25.0, alpha=0.01) == 585
+    assert sample_size(5.0, 25.0, power=0.9) == 525
+    assert sample_size(5.0, 25.0, alpha=0.1) == 308
+    for bad in ({"alpha": 0}, {"alpha": 1}, {"power": 0},
+                {"power": 1.5}, {"alpha": "0.05"}):
+        try:
+            sample_size(5.0, 25.0, **bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"sample_size({bad}) should fail")
