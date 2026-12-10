@@ -34,6 +34,11 @@ def make_segments(pre, n_segments=2):
         raise ValueError("pre must not be empty")
     if not np.isfinite(pre).all():
         raise ValueError("pre must not contain nan or inf")
+    # more segments than users leaves some segments empty: 3 users
+    # in 5 segments came back labelled [0, 2, 4], and the estimate
+    # then failed blaming the groups. fail with a clear message.
+    if n_segments > len(pre):
+        raise ValueError("cannot split fewer users than segments")
     # split users by pre-period spend into equal-sized segments;
     # 0 = lowest spenders, n_segments - 1 = highest spenders
     edges = np.quantile(pre, np.linspace(0, 1, n_segments + 1))
