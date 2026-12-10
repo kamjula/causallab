@@ -77,3 +77,17 @@ def test_estimate_by_segment_works_on_lists():
     assert [g[0] for g in got] == [w[0] for w in want]
     for g, w in zip(got, want):
         assert g[1] == w[1] and g[2] == w[2] and g[3] == w[3]
+
+
+def test_make_segments_rejects_more_segments_than_users():
+    # 3 users cannot fill 5 segments: the labels used to come back
+    # [0, 2, 4] with segments 1 and 3 empty, and the estimate then
+    # failed with a confusing message about the groups
+    try:
+        make_segments([10.0, 20.0, 30.0], 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("more segments than users should fail")
+    # one user per segment is still fine
+    assert list(make_segments([10.0, 20.0, 30.0], 3)) == [0, 1, 2]
