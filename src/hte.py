@@ -49,6 +49,12 @@ def fit_t_learner(pre, post, group):
     # sklearn with a confusing "0 sample(s)" error. fail clearly instead.
     if (group == 0).sum() == 0 or (group == 1).sum() == 0:
         raise ValueError("need users in both groups to fit a T-learner")
+    # one user in a group is not enough either: a slope cannot be fit
+    # from a single point, so sklearn quietly fell back to a flat line
+    # through that one user and the predicted lift looked real.
+    if (group == 0).sum() < 2 or (group == 1).sum() < 2:
+        raise ValueError(
+            "need at least two users in each group to fit a T-learner")
     # one simple model per group, both using the pre-period covariate
     X = pre.reshape(-1, 1)
     control = LinearRegression().fit(X[group == 0], post[group == 0])
