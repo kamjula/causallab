@@ -98,3 +98,22 @@ def test_fit_t_learner_accepts_lists():
             assert "pre" in str(exc) or "post" in str(exc)
         else:
             raise AssertionError("fit_t_learner should fail on bad pre or post")
+
+
+def test_fit_t_learner_needs_two_users_per_group():
+    # one user in a group cannot give a slope, but the fit used to
+    # quietly use a flat line through that single user instead
+    for pre, post, group in [
+        ([10.0, 20.0, 30.0], [12.0, 25.0, 35.0], [0, 1, 1]),
+        ([10.0, 20.0, 30.0], [12.0, 25.0, 35.0], [0, 0, 1]),
+    ]:
+        try:
+            fit_t_learner(pre, post, group)
+        except ValueError as exc:
+            assert "two users in each group" in str(exc)
+        else:
+            raise AssertionError("fit_t_learner should fail on one user")
+    # two users per group still works: treated users gain 5
+    pre = [10.0, 20.0, 30.0, 40.0]
+    post = [10.0, 20.0, 35.0, 45.0]
+    assert abs(ate(pre, post, [0, 0, 1, 1]) - 5.0) < 1e-9
