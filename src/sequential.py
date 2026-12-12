@@ -59,3 +59,20 @@ def peek_significant(p, bar):
         raise ValueError("bar must be between 0 and 1")
     # True only if this peek's p-value clears the stricter bar
     return p < bar
+
+
+def first_significant_peek(pvalues, alpha=0.05):
+    # which peek first clears the stricter bar, counting from 1,
+    # or None if no peek clears it. the budget is split across
+    # however many peeks were taken, so the bar depends on that count.
+    try:
+        pvalues = list(pvalues)
+    except TypeError:
+        raise ValueError("pvalues must be a list of p-values")
+    if len(pvalues) == 0:
+        raise ValueError("need at least one peek")
+    bar = budget_bar(alpha, len(pvalues))
+    for i, p in enumerate(pvalues, start=1):
+        if peek_significant(p, bar):
+            return i
+    return None
