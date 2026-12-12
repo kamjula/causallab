@@ -1,7 +1,8 @@
 # small checks for the sequential peeking test.
 # run from the repo root: python -m pytest tests/ -q
 
-from src.sequential import budget_bar, peek_significant
+from src.sequential import (budget_bar, first_significant_peek,
+                            peek_significant)
 
 
 def test_budget_bar_default_split():
@@ -65,3 +66,19 @@ def test_true_false_is_not_a_number_here():
             pass
         else:
             raise AssertionError("true/false input should fail")
+
+
+def test_first_significant_peek():
+    # 3 peeks split the 5% budget to a bar of about 0.0167, so the
+    # second peek (p = 0.008) is the first one that clears it
+    assert first_significant_peek([0.2, 0.008, 0.001]) == 2
+    # p = 0.03 looks fine against a plain 5% bar, but with 2 peeks
+    # the bar is 0.025, so no peek clears it
+    assert first_significant_peek([0.2, 0.03]) is None
+    # no peeks at all is a mistake, not a quiet None
+    try:
+        first_significant_peek([])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("empty pvalues should fail")
