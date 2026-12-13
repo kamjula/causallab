@@ -95,6 +95,25 @@ def estimate(pre, post, group):
     return diff, se, p
 
 
+def confidence_interval(diff, se, alpha=0.05):
+    # the range the true lift probably sits in. the demos used to
+    # write diff +/- 1.96 * se by hand in a few places, so keep the
+    # maths in one spot: alpha 0.05 gives the usual 95% interval,
+    # a smaller alpha gives a wider one.
+    for name, value in (("diff", diff), ("se", se), ("alpha", alpha)):
+        if not isinstance(value, (int, float, np.integer, np.floating)) \
+                or isinstance(value, bool) or not math.isfinite(value):
+            raise ValueError(f"{name} must be a number")
+    if se <= 0:
+        raise ValueError("se must be positive")
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must be between 0 and 1")
+    # z from the normal table, rounded to two decimals like the
+    # textbook 1.96, same as sample_size below
+    z = round(NormalDist().inv_cdf(1 - alpha / 2), 2)
+    return diff - z * se, diff + z * se
+
+
 def sample_size(lift, sigma, alpha=0.05, power=0.8):
     # a text or missing lift or sigma used to fail inside the <= check
     # with a confusing TypeError. fail with a clear message instead.
@@ -133,7 +152,7 @@ if __name__ == "__main__":
     for i in range(3):
         pre, post, group = run_experiment()
         diff, se, p = estimate(pre, post, group)
-        lo, hi = diff - 1.96 * se, diff + 1.96 * se  # 95% confidence interval
+        lo, hi = confidence_interval(diff, se)
         verdict = "significant" if p < 0.05 else "not significant"
         print(f"run {i + 1}: measured lift = {diff:.2f}  (se = {se:.2f}, true lift = 5.0)")
         print(f"         95% CI: [{lo:.2f}, {hi:.2f}]")
