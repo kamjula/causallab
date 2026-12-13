@@ -4,7 +4,8 @@
 import numpy as np
 
 from src.cuped import adjust, cuped_theta
-from src.simulator import estimate, make_users, run_experiment, sample_size
+from src.simulator import (confidence_interval, estimate, make_users,
+                           run_experiment, sample_size)
 
 
 def test_estimate_diff_is_treatment_minus_control():
@@ -368,3 +369,24 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_confidence_interval_known_numbers():
+    # lift 5, se 1: the 95% interval is 5 +/- 1.96, and asking for
+    # 99% (alpha 0.01) widens it to 5 +/- 2.58
+    lo, hi = confidence_interval(5.0, 1.0)
+    assert abs(lo - 3.04) < 1e-9
+    assert abs(hi - 6.96) < 1e-9
+    lo, hi = confidence_interval(5.0, 1.0, alpha=0.01)
+    assert abs(lo - 2.42) < 1e-9
+    assert abs(hi - 7.58) < 1e-9
+    for diff, se, alpha in [(5.0, 0, 0.05), (5.0, -1.0, 0.05),
+                            (5.0, 1.0, 0), (5.0, 1.0, 1),
+                            ("5", 1.0, 0.05), (5.0, None, 0.05)]:
+        try:
+            confidence_interval(diff, se, alpha=alpha)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                f"confidence_interval({diff!r}, {se!r}, {alpha}) should fail")
