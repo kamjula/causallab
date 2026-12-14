@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.cuped import adjust, cuped_theta
+from src.cuped import adjust, cuped_theta, variance_cut
 from src.simulator import estimate, make_users, run_experiment, sample_size
 
 
@@ -368,3 +368,17 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_variance_cut_says_how_much_noise_is_gone():
+    # post = 2 * pre + 10: pre explains everything, so the cut is 1.
+    # a weaker link cuts only part of it: 0.2 on this small case.
+    assert variance_cut([0.0, 1, 2, 3], [10.0, 12, 14, 16]) == 1.0
+    assert abs(variance_cut([0.0, 1, 2, 3], [0.0, 1, 0, 1]) - 0.2) < 1e-9
+    # a flat post has no variance to cut, so it should fail clearly
+    try:
+        variance_cut([0.0, 1, 2, 3], [5.0, 5, 5, 5])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("variance_cut on a flat post should fail")

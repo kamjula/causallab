@@ -52,3 +52,16 @@ def adjust(pre, post):
     pre = np.asarray(pre, dtype=float)
     post = np.asarray(post, dtype=float)
     return post - theta * (pre - pre.mean())
+
+
+def variance_cut(pre, post):
+    # how much of the post variance adjust() removes, as a fraction:
+    # 0.85 means 85% of the noise variance is gone. the demo and the
+    # dashboard used to work this out by hand, so keep it in one spot.
+    adj = adjust(pre, post)
+    post = np.asarray(post, dtype=float)
+    # a flat post has no variance to cut: dividing by zero would
+    # quietly give nan. fail clearly instead.
+    if post.var() == 0:
+        raise ValueError("post has no variance, nothing to cut")
+    return 1 - adj.var() / post.var()
