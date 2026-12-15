@@ -77,3 +77,18 @@ def test_estimate_by_segment_works_on_lists():
     assert [g[0] for g in got] == [w[0] for w in want]
     for g, w in zip(got, want):
         assert g[1] == w[1] and g[2] == w[2] and g[3] == w[3]
+
+
+def test_make_segments_rejects_tied_pre():
+    # if everyone spent the same, or most users are tied at one
+    # value, a segment comes out empty and the estimate then fails
+    # blaming the groups; the split itself should fail clearly
+    for bad in [[5.0, 5.0, 5.0, 5.0], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 10.0, 10.0]]:
+        try:
+            make_segments(bad, 2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"make_segments({bad!r}) should fail")
+    # a normal spread still splits fine
+    assert list(make_segments([1.0, 2.0, 3.0, 4.0], 2)) == [0, 0, 1, 1]

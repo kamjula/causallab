@@ -37,8 +37,13 @@ def make_segments(pre, n_segments=2):
     # split users by pre-period spend into equal-sized segments;
     # 0 = lowest spenders, n_segments - 1 = highest spenders
     edges = np.quantile(pre, np.linspace(0, 1, n_segments + 1))
-    seg = np.digitize(pre, edges[1:-1])
-    return np.clip(seg, 0, n_segments - 1)
+    seg = np.clip(np.digitize(pre, edges[1:-1]), 0, n_segments - 1)
+    # if pre barely varies (everyone spent the same, or most users
+    # are tied at one value) a segment can come out empty, and the
+    # estimate then fails blaming the groups. say what is wrong.
+    if len(np.unique(seg)) < n_segments:
+        raise ValueError("pre has too many tied values to split into segments")
+    return seg
 
 
 def estimate_by_segment(pre, post, group, n_segments=2):
