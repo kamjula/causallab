@@ -368,3 +368,19 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_seed_reruns_the_same_experiment():
+    # a seed should give the exact same users, split and noise
+    # again, so one experiment can be rerun and checked. a
+    # different seed is a different experiment.
+    pre_a, post_a, group_a = run_experiment(seed=3)
+    pre_b, post_b, group_b = run_experiment(seed=3)
+    assert np.array_equal(pre_a, pre_b)
+    assert np.array_equal(post_a, post_b)
+    assert np.array_equal(group_a, group_b)
+    _, post_c, _ = run_experiment(seed=4)
+    assert not np.array_equal(post_a, post_c)
+    # the seeded run still measures close to the true lift of 5
+    diff, se, p = estimate(pre_a, post_a, group_a)
+    assert abs(diff - 5.0) < 2 * se

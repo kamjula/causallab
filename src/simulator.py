@@ -9,7 +9,7 @@ import numpy as np
 rng = np.random.default_rng(7)
 
 
-def make_users(n=2000):
+def _draw_users(n, r):
     # a fractional or text n used to fail deep inside numpy with a
     # confusing TypeError. fail with a clear message instead.
     if not isinstance(n, (int, np.integer)):
@@ -20,13 +20,21 @@ def make_users(n=2000):
     if n <= 0:
         raise ValueError("n must be positive")
     # each user has a natural spend level (their "type"), from the pre period
-    natural = rng.normal(100, 25, size=n)
+    natural = r.normal(100, 25, size=n)
     # random split: 0 = control (old page), 1 = treatment (new page)
-    group = rng.integers(0, 2, size=n)
+    group = r.integers(0, 2, size=n)
     return natural, group
 
 
-def run_experiment(n=2000, lift=5.0):
+def make_users(n=2000, seed=None):
+    # no seed means the shared rng above, so back-to-back calls keep
+    # giving fresh users. a seed makes the same users every time,
+    # which is handy when i want to rerun one exact experiment.
+    r = np.random.default_rng(seed) if seed is not None else rng
+    return _draw_users(n, r)
+
+
+def run_experiment(n=2000, lift=5.0, seed=None):
     # a text or missing lift used to fail inside math.isfinite with a
     # confusing TypeError. fail with a clear message instead.
     if not isinstance(lift, (int, float, np.integer, np.floating)):
@@ -36,8 +44,11 @@ def run_experiment(n=2000, lift=5.0):
     # estimate() blaming post. fail clearly at the source instead.
     if not math.isfinite(lift):
         raise ValueError("lift must be finite")
-    pre, group = make_users(n)
-    post = pre + rng.normal(0, 10, size=n)  # day to day noise
+    # one rng for the users and the noise, so a seed reruns the
+    # whole experiment exactly, not just the user draw
+    r = np.random.default_rng(seed) if seed is not None else rng
+    pre, group = _draw_users(n, r)
+    post = pre + r.normal(0, 10, size=n)  # day to day noise
     post[group == 1] += lift               # the change adds this much
     return pre, post, group
 
