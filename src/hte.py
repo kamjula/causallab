@@ -78,3 +78,13 @@ def ate(pre, post, group):
     # average treatment effect = average of the per-user predicted lifts
     control, treated = fit_t_learner(pre, post, group)
     return cate(pre, control, treated).mean()
+
+
+def share_helped(pre, control, treated):
+    # fraction of users with a positive predicted lift. the average
+    # can look good while most users gain nothing, so this is worth
+    # reporting next to the ate.
+    if np.asarray(pre).size == 0:
+        raise ValueError("pre must not be empty")
+    lifts = cate(pre, control, treated)
+    return (lifts > 0).mean()

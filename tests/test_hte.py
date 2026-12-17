@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.hte import ate, cate, fit_t_learner
+from src.hte import ate, cate, fit_t_learner, share_helped
 
 
 def test_fit_t_learner_needs_both_groups():
@@ -98,3 +98,21 @@ def test_fit_t_learner_accepts_lists():
             assert "pre" in str(exc) or "post" in str(exc)
         else:
             raise AssertionError("fit_t_learner should fail on bad pre or post")
+
+
+def test_share_helped_counts_positive_lifts():
+    # control line is post = pre, treated line is post = 1.5*pre - 25,
+    # so the predicted lift is 0.5*pre - 25: negative below pre 50,
+    # positive above it. two of these four users should count.
+    pre = np.array([10.0, 20.0, 60.0, 80.0])
+    post = np.array([10.0, 20.0, 65.0, 95.0])
+    group = np.array([0, 0, 1, 1])
+    control, treated = fit_t_learner(pre, post, group)
+    assert share_helped(pre, control, treated) == 0.5
+    # nobody to count should fail clearly, not quietly return nan
+    try:
+        share_helped([], control, treated)
+    except ValueError as exc:
+        assert "empty" in str(exc)
+    else:
+        raise AssertionError("share_helped should fail on an empty pre")
