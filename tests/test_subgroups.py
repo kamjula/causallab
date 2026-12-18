@@ -65,6 +65,27 @@ def test_estimate_by_segment_rejects_bad_counts():
         raise AssertionError("estimate_by_segment(n_segments=0) should fail")
 
 
+def test_estimate_by_segment_rejects_mismatched_lengths():
+    # different lengths used to fail inside numpy with a confusing
+    # boolean-index error when the segment mask was applied; all of
+    # them should fail with a clear error
+    pre = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+    post = np.array([2.0, 3.0, 4.0, 5.0, 6.0, 7.0])
+    group = np.array([0, 1, 0, 1, 0, 1])
+    for bad_pre, bad_post, bad_group in [
+        (pre, post[:5], group),
+        (pre, post, group[:5]),
+        (pre[:5], post, group),
+        ([1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 3.0, 4.0, 5.0, 6.0, 7.0], [0, 1, 0, 1, 0, 1]),
+    ]:
+        try:
+            estimate_by_segment(bad_pre, bad_post, bad_group)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("estimate_by_segment with mismatched lengths should fail")
+
+
 def test_estimate_by_segment_works_on_lists():
     # make_segments takes lists, but estimate_by_segment used to fail
     # on them with a confusing TypeError (a boolean mask cannot
