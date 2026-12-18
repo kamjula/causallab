@@ -65,3 +65,20 @@ def test_true_false_is_not_a_number_here():
             pass
         else:
             raise AssertionError("true/false input should fail")
+
+
+def test_false_alarm_chance_grows_with_peeks():
+    # one peek at 5% is just 5%; five peeks at the plain bar push the
+    # false-alarm chance past 22%, which is the whole reason for the
+    # stricter split bar. bad counts should fail like budget_bar does.
+    from src.sequential import false_alarm_chance
+    assert abs(false_alarm_chance(1) - 0.05) < 1e-9
+    assert abs(false_alarm_chance(5) - 0.2262) < 0.0001
+    assert false_alarm_chance(10) > false_alarm_chance(5)
+    for bad in [0, -2, 2.5, "5", None, True]:
+        try:
+            false_alarm_chance(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"false_alarm_chance({bad!r}) should fail")
