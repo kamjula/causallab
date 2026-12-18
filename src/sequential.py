@@ -59,3 +59,13 @@ def peek_significant(p, bar):
         raise ValueError("bar must be between 0 and 1")
     # True only if this peek's p-value clears the stricter bar
     return p < bar
+
+
+def false_alarm_chance(peeks, alpha=0.05):
+    # if every peek used the plain alpha bar, how likely is at least
+    # one false alarm across all the peeks? roughly 1 - (1-alpha)^peeks.
+    # peeks on the same experiment are not fully independent, so the
+    # real chance is a bit lower, but this is why the bar gets stricter.
+    # budget_bar checks alpha and peeks for us first.
+    budget_bar(alpha=alpha, peeks=peeks)
+    return 1 - (1 - alpha) ** int(peeks)
