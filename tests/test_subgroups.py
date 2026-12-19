@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 import numpy as np
 
-from subgroups import estimate_by_segment, make_segments
+from subgroups import estimate_by_segment, make_segments, segment_sizes
 
 
 def test_make_segments_splits_evenly():
@@ -77,3 +77,11 @@ def test_estimate_by_segment_works_on_lists():
     assert [g[0] for g in got] == [w[0] for w in want]
     for g, w in zip(got, want):
         assert g[1] == w[1] and g[2] == w[2] and g[3] == w[3]
+
+
+def test_segment_sizes_counts_users_per_segment():
+    # sizes should add up to the user count, and an odd split keeps
+    # the extra user on one side instead of losing them
+    assert segment_sizes([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], 2) == [3, 3]
+    assert segment_sizes([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], 2) == [3, 4]
+    assert segment_sizes(list(range(9)), 3) == [3, 3, 3]
