@@ -41,6 +41,14 @@ def make_segments(pre, n_segments=2):
     return np.clip(seg, 0, n_segments - 1)
 
 
+def segment_sizes(pre, n_segments=2):
+    # how many users land in each segment. worth printing next to a
+    # segment lift: a big lift from a handful of users is mostly
+    # noise, and the lift number alone does not say that.
+    seg = make_segments(pre, n_segments)
+    return [int((seg == i).sum()) for i in range(n_segments)]
+
+
 def estimate_by_segment(pre, post, group, n_segments=2):
     # the same lift estimate as the simulator, computed inside each
     # segment; returns (name, lift, se, p) per segment
