@@ -52,3 +52,20 @@ def adjust(pre, post):
     pre = np.asarray(pre, dtype=float)
     post = np.asarray(post, dtype=float)
     return post - theta * (pre - pre.mean())
+
+
+def pre_post_correlation(pre, post):
+    # how well the pre-period predicts the post-period, from -1 to 1.
+    # worth checking before bothering with cuped: near 0 means the
+    # adjustment removes almost no noise, near 1 means it removes
+    # most of it (the variance cut is roughly this number squared).
+    theta = cuped_theta(pre, post)  # also checks the inputs
+    pre = np.asarray(pre, dtype=float)
+    post = np.asarray(post, dtype=float)
+    if pre.ndim != 1 or post.ndim != 1:
+        raise ValueError("pre and post must be one-dimensional")
+    # a flat post has nothing to predict: the division below would
+    # quietly give nan, so fail loudly instead.
+    if np.var(post, ddof=1) == 0:
+        raise ValueError("post has no variance, correlation is undefined")
+    return theta * np.std(pre, ddof=1) / np.std(post, ddof=1)

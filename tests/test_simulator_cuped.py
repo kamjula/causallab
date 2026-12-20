@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.cuped import adjust, cuped_theta
+from src.cuped import adjust, cuped_theta, pre_post_correlation
 from src.simulator import estimate, make_users, run_experiment, sample_size
 
 
@@ -368,3 +368,18 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_pre_post_correlation_says_if_cuped_will_help():
+    # post is exactly twice pre -> perfect link, correlation 1.
+    # post going the other way -> -1. a flat post has nothing to
+    # predict, so it should fail instead of quietly giving nan.
+    pre = np.array([1.0, 2.0, 3.0, 4.0])
+    assert round(pre_post_correlation(pre, 2 * pre), 10) == 1.0
+    assert round(pre_post_correlation(pre, -2 * pre), 10) == -1.0
+    try:
+        pre_post_correlation(pre, np.full(4, 10.0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("flat post should fail")
