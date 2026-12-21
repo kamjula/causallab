@@ -95,6 +95,20 @@ def estimate(pre, post, group):
     return diff, se, p
 
 
+def relative_lift(diff, control_mean):
+    # a lift of 5 means a lot on a base of 50 and little on a base
+    # of 500, so report it against the control mean too: 0.05 is 5%.
+    for name, value in (("diff", diff), ("control_mean", control_mean)):
+        if not isinstance(value, (int, float, np.integer, np.floating)) \
+                or isinstance(value, bool) or not math.isfinite(value):
+            raise ValueError(f"{name} must be a number")
+    # a control mean of zero has no base to compare against, and
+    # dividing by it would quietly give inf or nan.
+    if control_mean == 0:
+        raise ValueError("control_mean must not be zero")
+    return diff / control_mean
+
+
 def sample_size(lift, sigma, alpha=0.05, power=0.8):
     # a text or missing lift or sigma used to fail inside the <= check
     # with a confusing TypeError. fail with a clear message instead.
