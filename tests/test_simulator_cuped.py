@@ -4,7 +4,8 @@
 import numpy as np
 
 from src.cuped import adjust, cuped_theta
-from src.simulator import estimate, make_users, run_experiment, sample_size
+from src.simulator import (estimate, make_users, relative_lift,
+                           run_experiment, sample_size)
 
 
 def test_estimate_diff_is_treatment_minus_control():
@@ -368,3 +369,18 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_relative_lift_against_control_mean():
+    # a lift of 5 on a control mean of 100 is 5%, a drop of 2 on
+    # a base of 50 is -4%. a zero base has nothing to compare
+    # against, and text inputs should fail clearly.
+    assert relative_lift(5.0, 100.0) == 0.05
+    assert relative_lift(-2.0, 50.0) == -0.04
+    for diff, base in [(5.0, 0.0), ("5", 100.0), (5.0, None)]:
+        try:
+            relative_lift(diff, base)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("relative_lift with a bad input should fail")
