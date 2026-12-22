@@ -77,3 +77,22 @@ def test_estimate_by_segment_works_on_lists():
     assert [g[0] for g in got] == [w[0] for w in want]
     for g, w in zip(got, want):
         assert g[1] == w[1] and g[2] == w[2] and g[3] == w[3]
+
+
+def test_estimate_by_segment_rejects_fractional_count():
+    # a fractional, text or missing count used to fail inside range()
+    # while building the segment names, before make_segments could
+    # check it, so the error said nothing about segments; a whole
+    # float like 3.0 should just work, same as make_segments
+    pre = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0]
+    post = [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 15.0]
+    group = [0, 1] * 6
+    for bad in [2.5, "3", None]:
+        try:
+            estimate_by_segment(pre, post, group, n_segments=bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"n_segments={bad!r} should fail")
+    got = estimate_by_segment(pre, post, group, n_segments=3.0)
+    assert [g[0] for g in got] == ["segment 0", "segment 1", "segment 2"]
