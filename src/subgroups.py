@@ -20,6 +20,7 @@ def make_segments(pre, n_segments=2):
         raise ValueError("n_segments must be a whole number")
     if int(n_segments) != n_segments or n_segments < 2:
         raise ValueError("n_segments must be a whole number of 2 or more")
+    n_segments = int(n_segments)  # 3.0 is a fine count, linspace wants an int
     # a nan in pre used to quietly put users in the wrong segment
     # (the quantile edges come out nan), a text pre failed inside
     # numpy with a confusing UFuncTypeError, and an empty pre failed
@@ -52,11 +53,15 @@ def estimate_by_segment(pre, post, group, n_segments=2):
     pre = np.asarray(pre)
     post = np.asarray(post)
     group = np.asarray(group)
+    # split first: make_segments checks the count, but the names below
+    # used to be built before it ran, so a fractional or text count
+    # failed inside range() with a confusing TypeError instead
+    seg = make_segments(pre, n_segments)
+    n_segments = int(n_segments)
     if n_segments == 2:
         names = ["light spenders", "heavy spenders"]
     else:
         names = [f"segment {i}" for i in range(n_segments)]
-    seg = make_segments(pre, n_segments)
     results = []
     for i in range(n_segments):
         mask = seg == i
