@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.hte import ate, cate, fit_t_learner
+from src.hte import ate, cate, fit_t_learner, median_lift
 
 
 def test_fit_t_learner_needs_both_groups():
@@ -98,3 +98,13 @@ def test_fit_t_learner_accepts_lists():
             assert "pre" in str(exc) or "post" in str(exc)
         else:
             raise AssertionError("fit_t_learner should fail on bad pre or post")
+
+
+def test_median_lift_is_the_middle_user():
+    # lifts grow with pre, and one heavy user gains 50, so the
+    # average (16.25) sits well above the middle user (7.5)
+    pre = np.array([0.0, 10.0, 20.0, 100.0, 0.0, 10.0, 20.0, 100.0])
+    group = np.array([0, 0, 0, 0, 1, 1, 1, 1])
+    post = np.where(group == 1, 1.5 * pre, pre)
+    assert abs(median_lift(pre, post, group) - 7.5) < 1e-9
+    assert abs(ate(pre, post, group) - 16.25) < 1e-9

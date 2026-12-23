@@ -78,3 +78,11 @@ def ate(pre, post, group):
     # average treatment effect = average of the per-user predicted lifts
     control, treated = fit_t_learner(pre, post, group)
     return cate(pre, control, treated).mean()
+
+
+def median_lift(pre, post, group):
+    # the middle user's predicted lift. worth reporting next to the
+    # ate: a few heavy users with a big lift can pull the average up
+    # even when the typical user gains much less
+    control, treated = fit_t_learner(pre, post, group)
+    return float(np.median(cate(pre, control, treated)))
