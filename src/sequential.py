@@ -10,6 +10,7 @@ Not the fanciest sequential test out there, just the simplest one
 that keeps you honest."""
 
 import math
+from statistics import NormalDist
 
 
 def budget_bar(alpha=0.05, peeks=5):
@@ -59,3 +60,12 @@ def peek_significant(p, bar):
         raise ValueError("bar must be between 0 and 1")
     # True only if this peek's p-value clears the stricter bar
     return p < bar
+
+
+def bar_in_z(alpha=0.05, peeks=5):
+    # the same stricter bar, said as a z-score instead of a p-value.
+    # handy when a peek is reported as a z: one peek at 5% is the
+    # usual 1.96, five peeks push the bar out to about 2.58, so a
+    # z of 2.1 that looks fine on its own does not clear it.
+    bar = budget_bar(alpha, peeks)
+    return NormalDist().inv_cdf(1 - bar / 2)

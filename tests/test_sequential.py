@@ -1,7 +1,7 @@
 # small checks for the sequential peeking test.
 # run from the repo root: python -m pytest tests/ -q
 
-from src.sequential import budget_bar, peek_significant
+from src.sequential import bar_in_z, budget_bar, peek_significant
 
 
 def test_budget_bar_default_split():
@@ -65,3 +65,18 @@ def test_true_false_is_not_a_number_here():
             pass
         else:
             raise AssertionError("true/false input should fail")
+
+
+def test_bar_in_z_grows_with_peeks():
+    # one peek at 5% is the usual z of 1.96; splitting the budget
+    # over more peeks pushes the bar further out
+    assert abs(bar_in_z(peeks=1) - 1.96) < 0.01
+    assert abs(bar_in_z(peeks=5) - 2.58) < 0.01
+    assert bar_in_z(peeks=10) > bar_in_z(peeks=5) > bar_in_z(peeks=1)
+    # a bad peek count fails the same way budget_bar does
+    try:
+        bar_in_z(peeks=0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bar_in_z(peeks=0) should fail")
