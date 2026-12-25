@@ -52,3 +52,20 @@ def adjust(pre, post):
     pre = np.asarray(pre, dtype=float)
     post = np.asarray(post, dtype=float)
     return post - theta * (pre - pre.mean())
+
+
+def adjusted_lift(pre, post, group):
+    # the cuped lift in one call: adjust first, then treatment mean
+    # minus control mean. the demos used to wire those two steps
+    # together by hand every time.
+    group = np.asarray(group)
+    if group.dtype.kind not in "iuf" or group.ndim != 1:
+        raise ValueError("group must be a one-dimensional list of 0 and 1")
+    if not set(np.unique(group)) <= {0, 1}:
+        raise ValueError("group must only contain 0 and 1")
+    adj = adjust(pre, post)
+    if len(group) != len(adj):
+        raise ValueError("group and post must have the same length")
+    if not (group == 0).any() or not (group == 1).any():
+        raise ValueError("both groups need at least one user")
+    return adj[group == 1].mean() - adj[group == 0].mean()
