@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.cuped import adjust, cuped_theta
+from src.cuped import adjust, adjusted_lift, cuped_theta
 from src.simulator import estimate, make_users, run_experiment, sample_size
 
 
@@ -368,3 +368,21 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_adjusted_lift_matches_the_two_step_version():
+    # post is pre plus a true lift of 5 for the treatment group, so
+    # the adjusted lift should come back as exactly 5
+    pre = [0.0, 10.0, 0.0, 10.0]
+    post = [0.0, 10.0, 5.0, 15.0]
+    group = [0, 0, 1, 1]
+    assert adjusted_lift(pre, post, group) == 5.0
+    # a stray group value or a one-sided split should fail clearly,
+    # not quietly drop users from the lift
+    for bad in ([0, 0, 1, 2], [0, 0, 0, 0]):
+        try:
+            adjusted_lift(pre, post, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"adjusted_lift with group {bad} should fail")
