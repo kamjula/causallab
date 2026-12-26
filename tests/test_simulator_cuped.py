@@ -4,7 +4,8 @@
 import numpy as np
 
 from src.cuped import adjust, cuped_theta
-from src.simulator import estimate, make_users, run_experiment, sample_size
+from src.simulator import (estimate, make_users, run_experiment, sample_size,
+                           treated_share)
 
 
 def test_estimate_diff_is_treatment_minus_control():
@@ -368,3 +369,18 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_treated_share_checks_the_split():
+    # half in treatment is a clean split, three of four is not
+    assert treated_share([0, 0, 1, 1]) == 0.5
+    assert treated_share([0, 1, 1, 1]) == 0.75
+    # an empty or stray-valued group should fail clearly, not
+    # quietly hand back nan or a share over the wrong users
+    for bad in ([], [0, 2], ["a", "b"]):
+        try:
+            treated_share(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"treated_share({bad}) should fail")
