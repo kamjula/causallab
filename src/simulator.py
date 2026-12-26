@@ -95,6 +95,22 @@ def estimate(pre, post, group):
     return diff, se, p
 
 
+def treated_share(group):
+    # share of users who landed in treatment. the split should sit
+    # near half; far from half usually means the randomisation broke
+    # (sample ratio mismatch), and no lift number can be trusted then.
+    group = np.asarray(group)
+    if group.dtype.kind not in "iuf":
+        raise ValueError("group must be numbers")
+    if group.ndim != 1:
+        raise ValueError("group must be one-dimensional")
+    if len(group) == 0:
+        raise ValueError("group must not be empty")
+    if not set(np.unique(group)) <= {0, 1}:
+        raise ValueError("group must only contain 0 and 1")
+    return float(group.mean())
+
+
 def sample_size(lift, sigma, alpha=0.05, power=0.8):
     # a text or missing lift or sigma used to fail inside the <= check
     # with a confusing TypeError. fail with a clear message instead.
