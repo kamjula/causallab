@@ -63,3 +63,24 @@ def estimate_by_segment(pre, post, group, n_segments=2):
         diff, se, p = estimate(pre[mask], post[mask], group[mask])
         results.append((names[i], diff, se, p))
     return results
+
+
+def lift_gap(results):
+    # how far apart the best and worst segment lifts are, from the
+    # estimate_by_segment output. a big gap is the sign the overall
+    # lift is hiding something: the change helps one segment a lot
+    # and barely touches another. near 0, every segment gains alike.
+    # one segment has no gap to speak of, so that fails clearly
+    # instead of quietly answering 0.
+    try:
+        lifts = [r[1] for r in results]
+    except (TypeError, IndexError, KeyError):
+        raise ValueError("results must be estimate_by_segment output")
+    if len(lifts) < 2:
+        raise ValueError("need at least two segments for a gap")
+    for lift in lifts:
+        if not isinstance(lift, (int, float)) or isinstance(lift, bool):
+            raise ValueError("segment lifts must be numbers")
+        if not np.isfinite(lift):
+            raise ValueError("segment lifts must not be nan or inf")
+    return float(max(lifts) - min(lifts))
