@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.hte import ate, cate, fit_t_learner
+from src.hte import ate, cate, fit_t_learner, top_decile_lift
 
 
 def test_fit_t_learner_needs_both_groups():
@@ -98,3 +98,23 @@ def test_fit_t_learner_accepts_lists():
             assert "pre" in str(exc) or "post" in str(exc)
         else:
             raise AssertionError("fit_t_learner should fail on bad pre or post")
+
+
+def test_top_decile_lift_picks_the_biggest_gainers():
+    # lift grows with pre here, so the average hides how much the
+    # heaviest users gain; the top decile should say that plainly
+    pre = np.arange(10.0, 110.0, 10.0)
+    group = np.array([0, 1] * 5)
+    post = np.where(group == 1, pre * 1.1, pre)
+    control, treated = fit_t_learner(pre, post, group)
+    # per-user lifts are 1, 2, ..., 10: average 5.5, top decile 10
+    assert abs(ate(pre, post, group) - 5.5) < 1e-9
+    assert abs(top_decile_lift(pre, control, treated) - 10.0) < 1e-9
+    # no users, or a bad pre, should fail clearly instead of nan
+    for bad in [[], ["a", "b"], None]:
+        try:
+            top_decile_lift(bad, control, treated)
+        except ValueError as exc:
+            assert "pre" in str(exc)
+        else:
+            raise AssertionError("top_decile_lift should fail on a bad pre")

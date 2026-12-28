@@ -78,3 +78,15 @@ def ate(pre, post, group):
     # average treatment effect = average of the per-user predicted lifts
     control, treated = fit_t_learner(pre, post, group)
     return cate(pre, control, treated).mean()
+
+
+def top_decile_lift(pre, control, treated):
+    # average predicted lift for the top 10% of users. worth reporting
+    # next to the ate: if the top decile gains a lot and the average
+    # barely moves, the change really helps a small group, not everyone.
+    # the end-to-end example used to work this out by hand.
+    pre_arr = np.asarray(pre)
+    if pre_arr.ndim == 1 and len(pre_arr) == 0:
+        raise ValueError("pre must not be empty")
+    lifts = cate(pre, control, treated)
+    return lifts[lifts >= np.quantile(lifts, 0.9)].mean()
