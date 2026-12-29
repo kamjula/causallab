@@ -1,7 +1,7 @@
 # small checks for the sequential peeking test.
 # run from the repo root: python -m pytest tests/ -q
 
-from src.sequential import budget_bar, peek_significant
+from src.sequential import budget_bar, peek_significant, sidak_bar
 
 
 def test_budget_bar_default_split():
@@ -65,3 +65,24 @@ def test_true_false_is_not_a_number_here():
             pass
         else:
             raise AssertionError("true/false input should fail")
+
+
+def test_sidak_bar_splits_the_budget_exactly():
+    # one peek: the bar is the whole budget, nothing to split
+    assert abs(sidak_bar(alpha=0.05, peeks=1) - 0.05) < 1e-12
+    # 5 peeks: a touch above the even split of 0.01, since the even
+    # split is slightly stricter than it needs to be
+    bar = sidak_bar(alpha=0.05, peeks=5)
+    assert abs(bar - 0.010206) < 1e-6
+    assert bar > budget_bar(alpha=0.05, peeks=5)
+    # using this bar at every peek, the overall false-alarm chance
+    # comes back to the 5% budget
+    assert abs(1 - (1 - bar) ** 5 - 0.05) < 1e-12
+    # bad inputs fail the same clear way as budget_bar
+    for alpha, peeks in [(0.05, 0), (0.05, "5"), (1.5, 5), (None, 5)]:
+        try:
+            sidak_bar(alpha, peeks)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"sidak_bar({alpha!r}, {peeks!r}) should fail")

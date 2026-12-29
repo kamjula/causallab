@@ -37,6 +37,17 @@ def budget_bar(alpha=0.05, peeks=5):
     return alpha / peeks
 
 
+def sidak_bar(alpha=0.05, peeks=5):
+    # same idea as budget_bar, but split the budget exactly instead
+    # of evenly: if each peek uses this bar, the chance of at least
+    # one false alarm across all peeks comes out to alpha itself.
+    # the even split (bonferroni) is a touch stricter than needed,
+    # so this bar sits slightly higher. budget_bar checks the
+    # inputs first, so bad alpha/peeks fail the same clear way.
+    budget_bar(alpha, peeks)
+    return 1 - (1 - alpha) ** (1 / peeks)
+
+
 def peek_significant(p, bar):
     # a text or missing p or bar used to fail inside the comparison
     # with a confusing TypeError. fail with a clear message instead.
