@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.cuped import adjust, cuped_theta
+from src.cuped import adjust, adjusted_sigma, cuped_theta
 from src.simulator import estimate, make_users, run_experiment, sample_size
 
 
@@ -368,3 +368,15 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_adjusted_sigma_is_the_noise_left_after_cuped():
+    # post moves one-for-one with pre here, so cuped should pull
+    # almost all of it out: sigma drops from about 13.46 to 7.5.
+    # a perfect link leaves no noise at all.
+    pre = np.array([90.0, 100.0, 110.0, 120.0])
+    post = np.array([95.0, 105.0, 100.0, 130.0])
+    assert adjusted_sigma(pre, post) == 7.5
+    assert adjusted_sigma(pre, post) < post.std()
+    assert adjusted_sigma([0.0, 10.0, 20.0, 30.0],
+                          [5.0, 15.0, 25.0, 35.0]) == 0.0
