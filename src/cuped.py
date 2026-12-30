@@ -52,3 +52,10 @@ def adjust(pre, post):
     pre = np.asarray(pre, dtype=float)
     post = np.asarray(post, dtype=float)
     return post - theta * (pre - pre.mean())
+
+
+def adjusted_sigma(pre, post):
+    # how much noise is left after cuped, as a sigma. this is the
+    # number to hand sample_size() when planning the next run: a
+    # smaller sigma means fewer users needed to spot the same lift.
+    return float(adjust(pre, post).std())
