@@ -129,6 +129,28 @@ def sample_size(lift, sigma, alpha=0.05, power=0.8):
     return math.ceil(n)
 
 
+def minimum_detectable_lift(n_per_group, sigma, alpha=0.05, power=0.8):
+    # the other way round from sample_size: with this many users per
+    # group, what is the smallest lift we can hope to spot? handy when
+    # traffic is fixed and we want to know if the test is worth running.
+    if not isinstance(n_per_group, (int, np.integer)) or isinstance(n_per_group, bool):
+        raise ValueError("n_per_group must be a whole number")
+    if n_per_group <= 0:
+        raise ValueError("n_per_group must be positive")
+    if not isinstance(sigma, (int, float, np.integer, np.floating)) or isinstance(sigma, bool):
+        raise ValueError("sigma must be a number")
+    if sigma <= 0 or not math.isfinite(sigma):
+        raise ValueError("sigma must be positive and finite")
+    for name, value in (("alpha", alpha), ("power", power)):
+        if not isinstance(value, (int, float, np.integer, np.floating)) \
+                or isinstance(value, bool) or not 0 < value < 1:
+            raise ValueError(f"{name} must be between 0 and 1")
+    # same z values as sample_size, just rearranged for lift
+    z_alpha = round(NormalDist().inv_cdf(1 - alpha / 2), 2)
+    z_power = round(NormalDist().inv_cdf(power), 2)
+    return math.sqrt(2) * sigma * (z_alpha + z_power) / math.sqrt(n_per_group)
+
+
 if __name__ == "__main__":
     for i in range(3):
         pre, post, group = run_experiment()
