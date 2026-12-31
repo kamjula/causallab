@@ -4,7 +4,8 @@
 import numpy as np
 
 from src.cuped import adjust, cuped_theta
-from src.simulator import estimate, make_users, run_experiment, sample_size
+from src.simulator import (estimate, make_users, minimum_detectable_lift,
+                           run_experiment, sample_size)
 
 
 def test_estimate_diff_is_treatment_minus_control():
@@ -368,3 +369,18 @@ def test_sample_size_alpha_and_power():
             pass
         else:
             raise AssertionError(f"sample_size({bad}) should fail")
+
+
+def test_minimum_detectable_lift_goes_the_other_way():
+    # 392 users per group is what sample_size asks for to spot a lift
+    # of 5 at sigma 25, so the smallest lift at 392 should be about 5.
+    # more users can spot a smaller lift, fewer users only a bigger one.
+    assert abs(minimum_detectable_lift(392, 25.0) - 5.0) < 0.01
+    assert minimum_detectable_lift(1000, 25.0) < minimum_detectable_lift(100, 25.0)
+    for bad in [(0, 25.0), (100, 0), (100.5, 25.0), (100, "25")]:
+        try:
+            minimum_detectable_lift(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"minimum_detectable_lift{bad} should fail")
