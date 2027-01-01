@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 import numpy as np
 
-from subgroups import estimate_by_segment, make_segments
+from subgroups import best_segment, estimate_by_segment, make_segments
 
 
 def test_make_segments_splits_evenly():
@@ -77,3 +77,18 @@ def test_estimate_by_segment_works_on_lists():
     assert [g[0] for g in got] == [w[0] for w in want]
     for g, w in zip(got, want):
         assert g[1] == w[1] and g[2] == w[2] and g[3] == w[3]
+
+
+def test_best_segment_picks_the_biggest_lift():
+    # heavy spenders gain more here, so they are the answer; an
+    # empty list or a broken lift should fail instead of guessing
+    rows = [("light spenders", 0.79, 0.5, 0.11),
+            ("heavy spenders", 8.67, 1.2, 0.001)]
+    assert best_segment(rows) == "heavy spenders"
+    for bad in [[], [("light spenders", float("nan"), 0.5, 0.11)]]:
+        try:
+            best_segment(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"best_segment({bad!r}) should fail")
