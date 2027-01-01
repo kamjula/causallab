@@ -63,3 +63,19 @@ def estimate_by_segment(pre, post, group, n_segments=2):
         diff, se, p = estimate(pre[mask], post[mask], group[mask])
         results.append((names[i], diff, se, p))
     return results
+
+
+def best_segment(results):
+    # name of the segment with the biggest lift, from the rows
+    # estimate_by_segment hands back. that is usually the first
+    # question after seeing the split: who is this working for?
+    if not results:
+        raise ValueError("results must not be empty")
+    best = None
+    for name, lift, se, p in results:
+        if not isinstance(lift, (int, float, np.integer, np.floating)) \
+                or isinstance(lift, bool) or not np.isfinite(lift):
+            raise ValueError("lift must be a finite number")
+        if best is None or lift > best[1]:
+            best = (name, lift)
+    return best[0]
