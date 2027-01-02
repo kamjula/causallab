@@ -74,6 +74,17 @@ def cate(pre, control, treated):
     return treated.predict(X) - control.predict(X)
 
 
+def lift_at(pre_value, control, treated):
+    # predicted lift for one user with this much pre-period spend.
+    # handy for saying what a light user gains next to a heavy one,
+    # instead of only quoting the average over everybody.
+    if isinstance(pre_value, bool) or not isinstance(pre_value, (int, float)):
+        raise ValueError("pre_value must be a number")
+    if not np.isfinite(pre_value):
+        raise ValueError("pre_value must not be nan or inf")
+    return float(cate([pre_value], control, treated)[0])
+
+
 def ate(pre, post, group):
     # average treatment effect = average of the per-user predicted lifts
     control, treated = fit_t_learner(pre, post, group)
