@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from src.hte import ate, cate, fit_t_learner
+from src.hte import ate, cate, fit_t_learner, lift_at
 
 
 def test_fit_t_learner_needs_both_groups():
@@ -98,3 +98,23 @@ def test_fit_t_learner_accepts_lists():
             assert "pre" in str(exc) or "post" in str(exc)
         else:
             raise AssertionError("fit_t_learner should fail on bad pre or post")
+
+
+def test_lift_at_a_spend_level():
+    # lift grows with pre-period spend here: treated users gain 10%
+    # of what they used to spend, so a heavy user gains more than a
+    # light one and the average alone hides that
+    pre = np.array([10.0, 20.0, 30.0, 40.0])
+    post = np.array([10.0, 20.0, 33.0, 44.0])
+    group = np.array([0, 0, 1, 1])
+    control, treated = fit_t_learner(pre, post, group)
+    assert abs(lift_at(50.0, control, treated) - 5.0) < 1e-9
+    assert abs(lift_at(100.0, control, treated) - 10.0) < 1e-9
+    assert abs(lift_at(0.0, control, treated)) < 1e-9
+    for bad in ["100", None, True, np.nan, np.inf]:
+        try:
+            lift_at(bad, control, treated)
+        except ValueError as exc:
+            assert "pre_value" in str(exc)
+        else:
+            raise AssertionError("lift_at should fail on a bad pre_value")
